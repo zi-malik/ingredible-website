@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ingredible — Smart food scanning for your health conditions</title>
+<meta name="description" content="Ingredible helps people managing chronic health conditions make smarter food choices. Scan any food barcode to get instant Red, Amber, Green scores for your conditions.">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --primary: #1A56A0;
+    --primary-light: #E8F0FB;
+    --primary-dark: #0C3D7A;
+    --text: #1F2937;
+    --text-secondary: #6B7280;
+    --border: #E5E7EB;
+    --surface: #F9FAFB;
+    --white: #FFFFFF;
+    --green: #1A7A4A;
+    --green-light: #E6F4ED;
+    --amber: #B45309;
+    --amber-light: #FEF3C7;
+    --red: #BA1A1A;
+    --red-light: #FCEAEA;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: var(--text); background: var(--white); line-height: 1.6; }
+  a { color: var(--primary); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Nav */
+  nav { padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; max-width: 960px; margin: 0 auto; }
+  .nav-logo { font-size: 22px; font-weight: 700; color: var(--primary); letter-spacing: -0.5px; }
+  .nav-links { display: flex; gap: 24px; font-size: 14px; color: var(--text-secondary); }
+  .nav-links a { color: var(--text-secondary); }
+
+  /* Hero */
+  .hero { max-width: 960px; margin: 0 auto; padding: 60px 24px 80px; text-align: center; }
+  .hero-badge { display: inline-block; background: var(--primary-light); color: var(--primary); font-size: 13px; font-weight: 600; padding: 6px 16px; border-radius: 99px; margin-bottom: 24px; }
+  .hero h1 { font-size: clamp(32px, 5vw, 52px); font-weight: 800; color: var(--text); line-height: 1.15; letter-spacing: -1px; margin-bottom: 20px; }
+  .hero h1 span { color: var(--primary); }
+  .hero p { font-size: 18px; color: var(--text-secondary); max-width: 560px; margin: 0 auto 36px; line-height: 1.7; }
+  .hero-cta { display: inline-block; background: var(--primary); color: var(--white); font-size: 16px; font-weight: 600; padding: 14px 32px; border-radius: 14px; }
+  .hero-cta:hover { background: var(--primary-dark); text-decoration: none; }
+  .hero-sub { margin-top: 16px; font-size: 13px; color: var(--text-secondary); }
+
+  /* RAG demo */
+  .rag-demo { max-width: 480px; margin: 56px auto 0; background: var(--white); border: 1px solid var(--border); border-radius: 20px; padding: 20px; }
+  .rag-product { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+  .rag-product-img { width: 52px; height: 52px; background: var(--surface); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+  .rag-product-name { font-size: 15px; font-weight: 600; }
+  .rag-product-brand { font-size: 13px; color: var(--text-secondary); }
+  .rag-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .rag-card { border-radius: 12px; padding: 12px 14px; }
+  .rag-card.green { background: var(--green-light); border-left: 3px solid var(--green); }
+  .rag-card.amber { background: var(--amber-light); border-left: 3px solid var(--amber); }
+  .rag-card.red { background: var(--red-light); border-left: 3px solid var(--red); }
+  .rag-card-condition { font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+  .rag-card-label { font-size: 14px; font-weight: 700; }
+  .rag-card.green .rag-card-label { color: var(--green); }
+  .rag-card.amber .rag-card-label { color: var(--amber); }
+  .rag-card.red .rag-card-label { color: var(--red); }
+
+  /* Features */
+  .features { background: var(--surface); padding: 80px 24px; }
+  .features-inner { max-width: 960px; margin: 0 auto; }
+  .section-title { font-size: clamp(24px, 3vw, 34px); font-weight: 700; text-align: center; margin-bottom: 12px; letter-spacing: -0.5px; }
+  .section-sub { text-align: center; color: var(--text-secondary); font-size: 17px; max-width: 520px; margin: 0 auto 56px; }
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+  .feature-card { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+  .feature-icon { width: 44px; height: 44px; background: var(--primary-light); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+  .feature-icon svg { width: 22px; height: 22px; fill: none; stroke: var(--primary); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .feature-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+  .feature-desc { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+
+  /* Conditions */
+  .conditions { max-width: 960px; margin: 0 auto; padding: 80px 24px; }
+  .conditions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 48px; }
+  .condition-pill { background: var(--primary-light); border-radius: 12px; padding: 16px 20px; display: flex; align-items: center; gap: 12px; }
+  .condition-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--primary); flex-shrink: 0; }
+  .condition-name { font-size: 15px; font-weight: 600; color: var(--primary-dark); }
+
+  /* Coming soon */
+  .coming-soon { background: var(--primary); padding: 80px 24px; text-align: center; }
+  .coming-soon h2 { font-size: clamp(26px, 3vw, 36px); font-weight: 700; color: var(--white); margin-bottom: 12px; letter-spacing: -0.5px; }
+  .coming-soon p { font-size: 17px; color: rgba(255,255,255,0.8); max-width: 480px; margin: 0 auto 32px; }
+  .store-badge { display: inline-flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 12px; padding: 12px 24px; color: var(--white); font-size: 15px; font-weight: 600; }
+
+  /* Footer */
+  footer { background: var(--surface); border-top: 1px solid var(--border); padding: 32px 24px; }
+  .footer-inner { max-width: 960px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+  .footer-logo { font-size: 17px; font-weight: 700; color: var(--primary); }
+  .footer-links { display: flex; gap: 20px; font-size: 14px; color: var(--text-secondary); }
+  .footer-links a { color: var(--text-secondary); }
+  .footer-copy { font-size: 13px; color: var(--text-secondary); width: 100%; }
+
+  @media (max-width: 600px) {
+    .rag-cards { grid-template-columns: 1fr 1fr; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-logo">Ingredible</span>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#conditions">Conditions</a>
+    <a href="/privacy">Privacy</a>
+    <a href="/terms">Terms</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-badge">Coming soon to iOS</div>
+  <h1>Know what's in your food.<br><span>Made for your conditions.</span></h1>
+  <p>Scan any food barcode or search by name to get instant Red, Amber, Green scores tailored to your health conditions.</p>
+  <a href="#conditions" class="hero-cta">See which conditions we cover</a>
+  <p class="hero-sub">Free to try &middot; No card required &middot; UK food database</p>
+
+  <div class="rag-demo">
+    <div class="rag-product">
+      <div class="rag-product-img">🫘</div>
+      <div>
+        <div class="rag-product-name">Heinz Beanz</div>
+        <div class="rag-product-brand">Open Food Facts &middot; 415g</div>
+      </div>
+    </div>
+    <div class="rag-cards">
+      <div class="rag-card green">
+        <div class="rag-card-condition">CVD</div>
+        <div class="rag-card-label">Suitable</div>
+      </div>
+      <div class="rag-card green">
+        <div class="rag-card-condition">Hypertension</div>
+        <div class="rag-card-label">Suitable</div>
+      </div>
+      <div class="rag-card amber">
+        <div class="rag-card-condition">Kidney disease</div>
+        <div class="rag-card-label">Caution</div>
+      </div>
+      <div class="rag-card green">
+        <div class="rag-card-condition">Type 2 diabetes</div>
+        <div class="rag-card-label">Suitable</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <div class="features-inner">
+    <h2 class="section-title">Everything you need to eat confidently</h2>
+    <p class="section-sub">Ingredible combines trusted clinical guidelines with the UK's most comprehensive food database.</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <div class="feature-title">Barcode scanner</div>
+        <div class="feature-desc">Scan any product in seconds. Over 99,000 UK foods in our database with instant results.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <div class="feature-title">Text search</div>
+        <div class="feature-desc">Can't find the barcode? Search by food name and get scores for any product.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+        <div class="feature-title">Food diary</div>
+        <div class="feature-desc">Log your meals and track your daily nutrient intake against your personal targets.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="feature-title">Your data stays private</div>
+        <div class="feature-desc">Health conditions are stored only on your device. We never see your medical information.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </div>
+        <div class="feature-title">Scan history</div>
+        <div class="feature-desc">Every product you scan is saved so you can quickly reference past results.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <div class="feature-title">Clinical guidelines</div>
+        <div class="feature-desc">Scores are based on NHS, BHF, KDOQI, ADA and Diabetes UK guidelines — not guesswork.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="conditions" id="conditions">
+  <h2 class="section-title">Built for chronic condition management</h2>
+  <p class="section-sub">Ingredible supports four conditions from day one — with more planned post-launch.</p>
+  <div class="conditions-grid">
+    <div class="condition-pill">
+      <div class="condition-dot"></div>
+      <div class="condition-name">Cardiovascular disease</div>
+    </div>
+    <div class="condition-pill">
+      <div class="condition-dot"></div>
+      <div class="condition-name">Hypertension</div>
+    </div>
+    <div class="condition-pill">
+      <div class="condition-dot"></div>
+      <div class="condition-name">Chronic kidney disease</div>
+    </div>
+    <div class="condition-pill">
+      <div class="condition-dot"></div>
+      <div class="condition-name">Type 2 diabetes</div>
+    </div>
+  </div>
+</section>
+
+<section class="coming-soon">
+  <h2>Coming soon to the App Store</h2>
+  <p>Ingredible is currently in development. iOS launch coming soon — Android to follow.</p>
+  <div class="store-badge">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/><path d="M12 8v4l3 3"/></svg>
+    Launching on iOS — coming soon
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <span class="footer-logo">Ingredible</span>
+    <div class="footer-links">
+      <a href="/privacy">Privacy policy</a>
+      <a href="/terms">Terms of service</a>
+      <a href="mailto:hello@ingredible.co.uk">Contact</a>
+    </div>
+    <p class="footer-copy">&copy; 2026 Ingredible. For informational purposes only. Always consult your healthcare team before making dietary changes.</p>
+  </div>
+</footer>
+
+</body>
+</html>
